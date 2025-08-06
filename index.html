@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Biológiai neuronháló teszt</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    #startScreen, #quizContainer {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 600px;
+    }
+    #startScreen.show, #quizContainer.show {
+      display: flex;
+    }
+    #logo {
+      width: 100px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      background-color: #5309A6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #3e0785;
+    }
+    #question {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+    #timer {
+      font-size: 1.1rem;
+      color: #333;
+    }
+    #timeout {
+      display: none;
+      color: red;
+      font-size: 1.4rem;
+      margin: 20px 0;
+    }
+    #score {
+      font-size: 1.2rem;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="startScreen" class="show">
+    <img src="logo.png" alt="Logó" id="logo" onerror="this.style.display='none'">
+    <h1>Biológiai neuronháló tesztelő modul</h1>
+    <button onclick="startQuiz()">KEZDÉS</button>
+  </div>
+  <div id="quizContainer">
+    <div id="question">Betöltés...</div>
+    <div id="timer"></div>
+    <div id="timeout">LETELT AZ IDŐ</div>
+    <button id="actionBtn" style="display: none;"></button>
+    <div id="score">Pontszám: 0</div>
+  </div>
+  <script>
+    const questions = [
+{ q: "Hány fok a víz forráspontja tengerszinten Celsiusban?", a: "100" },
+{ q: "Hány kontinens található a Földön?", a: "7" },
+{ q: "Hány lapkát tartalmaz egy standard Rubik-kocka?", a: "54" },
+{ q: "Hány kilogramm egy liter víz tömege?", a: "1" },
+{ q: "Hány ember él az Amerikai Egyesült Államokban (2024-es becslés)?", a: "333 millió" },
+{ q: "Hány millió kilométer a Föld-Nap távolság átlagosan?", a: "150 millió" },
+{ q: "Hány méter egy hivatalos olimpiai medence hossza?", a: "50" },
+{ q: "Hány fogból áll egy ló teljes fogazata általában?", a: "36" },
+{ q: "Hány karátos a tiszta arany?", a: "24" },
+{ q: "Hány dimenziós a klasszikus tér, amelyben élünk?", a: "4 (3 tér és 1 idő)" },
+{ q: "Hány perc alatt kerüli meg a Földet a Nemzetközi Űrállomás (ISS)?", a: "90" },
+{ q: "Hány évig élhet egy afrikai elefánt?", a: "70" },
+{ q: "Hány kilogramm a Világ legnehezebb tökje címet tartó rekorder tök (2023)?", a: "1270 kilogramm" },
+{ q: "Hány szimfóniát írt Ludwig van Beethoven?", a: "9" },
+{ q: "Hány lába van egy rákfélének?", a: "10" },
+{ q: "Hány százaléka a Föld vízkészletének édesvíz?", a: "2,5" },
+{ q: "Hány ember él Kínában (megközelítőleg 2024)?", a: "1,4 milliárd" },
+{ q: "Hány kilométer hosszú a világ leghosszabb vasútvonala, a Transzszibériai?", a: "9 289 kilométer" },
+{ q: "Hány ember volt egyszerre a Holdon?", a: "2" },
+{ q: "Hány agysejt található egy átlagos emberi agyban?", a: "86 milliárd" },
+{ q: "Hány belős szöge van egy hatszögnek?", a: "6" },
+{ q: "Hány bolygó látható szabad szemmel a Földről?", a: "5" },
+{ q: "Hány perc egy félidő a hivatalos focimeccsen?", a: "45" },
+{ q: "Hány csillag van az Amerikai Egyesült Államok zászlaján?", a: "50" },
+{ q: "Hány ország van Dél-Amerikában?", a: "12" },
+{ q: "Hány liter vért pumpál át összesen a szív naponta?", a: "7 500 liter" },
+{ q: "Hány ember vesztette életét a Titanic katasztrófájában?", a: "1 517" },
+{ q: "Hány km/h a hang terjedési sebessége levegőben?", a: "1 235 km/h" },
+{ q: "Hány lába lehet maximum egy százlábúnak?", a: "750" },
+{ q: "Hány foga van egy macskának felnőttkorban?", a: "30" },
+{ q: "Hány kilogramm a világ legnagyobb ismert krokodilja?", a: "1 075 kilogramm" },
+{ q: "Hány kilométer hosszú a Szahara északtól délig?", a: "1 800 kilométer" },
+{ q: "Hány perc alatt  fordul el 1 fokkal a Föld?", a: "4 perc" },
+{ q: "Hány órás a Föld teljes tengely körüli forgása?", a: "24" },
+{ q: "Hány ember fér el egy Airbus A380-as gépen maximálisan?", a: "853" },
+{ q: "Hány év kellett az Eiffel-torony megépítéséhez?", a: "2" },
+{ q: "Hány évig élhet egy vörösfenyő?", a: "1000 év" },
+{ q: "Hány fős a legnagyobb ismert szürke bálnacsapat megfigyelésekor?", a: "60" },
+{ q: "Hány látható gyűrűje van a Szaturnusznak?", a: "7" },
+{ q: "Hány másodperc a leggyorsabb regisztrált emberi reakcióidő?", a: "0,12 másodperc" },
+{ q: "Hány millió dollárba került a Titanic építése mai értéken számolva?", a: "200 millió" },
+{ q: "Hány liter levegőt lélegez be egy felnőtt ember naponta?", a: "11 000 liter" },
+{ q: "Hány lábujja van egy embernek általában?", a: "10" },
+{ q: "Hány embert képes szállítani egy Boeing 747 Jumbo Jet maximálisan?", a: "660" },
+{ q: "Hány gramm egy átlagos emberi szív tömege?", a: "300 gramm" },
+{ q: "Hány centiméter a legmagasabb ismert ember testmagassága?", a: "272 centiméter" },
+{ q: "Hány kilogramm volt a világ legnehezebb emberének testtömege?", a: "635 kilogramm" },
+{ q: "Hány kalóriát éget el egy óra gyors séta?", a: "300" },
+{ q: "Hány ember él Ausztráliában (2024-es becslés)?", a: "26 millió" },
+{ q: "Hány millió évig léteztek a dinoszauruszok?", a: "165 millió" },
+{ q: "Hány milliméter egy deciméter?", a: "100" },
+{ q: "Hány ismert holdja van a Földnek?", a: "1" },
+{ q: "Hány éves koráig nő egy ember (átlag)?", a: "21 éves korig" },
+{ q: "Hány kilométer a Föld átmérője az Egyenlítő mentén?", a: "12 756 kilométer" },
+{ q: "Hány tüdőlebenye van egy embernek?", a: "5" },
+{ q: "Hány kilométer a leghosszabb hivatalos autóút (Panamericana)?", a: "30 000 kilométer" },
+{ q: "Hány Celsius fok volt a valaha mért legmagasabb hőmérséklet a Földön?", a: "56,7 fok" },
+{ q: "Hány ember lépett a Holdra 2024-ig?", a: "12" },
+{ q: "Hány fog van egy kifejlett cápa szájában általában?", a: "300" },
+{ q: "Hány decibel felett kezdődik a halláskárosodás veszélye?", a: "85 decibel" },
+{ q: "Hány perc alatt végez egy átlagos vérkeringés kört a szervezetben?", a: "1 perc" },
+{ q: "Hány szekundum egy teljes nap?", a: "86 400" },
+{ q: "Hány ember él az Európai Unióban (2024-es becslés)?", a: "448 millió" },
+{ q: "Hány ember halt meg a Csernobili katasztrófa közvetlen következtében?", a: "31" },
+{ q: "Hány évig épült a római Colosseum?", a: "8 év" },
+{ q: "Hány millió tonna hulladék kerül évente az óceánokba?", a: "11 millió tonna" },
+{ q: "Hány fog van egy tehénnek?", a: "32" },
+{ q: "Hány év alatt kerüli meg a Föld a Napot?", a: "1 év" },
+{ q: "Hány ember használta napi szinten az internetet 2024-ben?", a: "5 milliárd" },
+{ q: "Hány kilogramm volt a legnehezebb ismert újszülött?", a: "10,2 kilogramm" },
+{ q: "Hány lába van egy tarantulának?", a: "8" },
+{ q: "Hány szín van a szivárványban?", a: "7" },
+{ q: "Hány liter az emberi gyomor kapacitása átlagosan?", a: "1,5 liter" },
+{ q: "Hány kilométeres a leghosszabb egybefüggő autópálya (Highway 1, Ausztrália)?", a: "14 500 kilométer" },
+{ q: "Hány liter vért pumpál nyugalmi állapotban percenként a szív?", a: "5 liter" },
+{ q: "Hány ország van Észak-Amerikában?", a: "23" },
+{ q: "Hány ember él Bangladesben (2024)?", a: "170 millió" },
+{ q: "Hány karácsonyi dalt írt Mariah Carey híressé vált albumára?", a: "11" },
+{ q: "Hány tonna az Eiffel-torony súlya?", a: "10 100 tonna" },
+{ q: "Hány lába van egy póknak?", a: "8" },
+{ q: "Hány éves korban lett Picasso világhírű?", a: "26 évesen" },
+{ q: "Hány kilogramm a világ legnehezebb ismert méhkaptára?", a: "45 kilogramm" },
+{ q: "Hány méter hosszú a Golden Gate híd?", a: "2 737 méter" },
+{ q: "Hány decibel egy normál beszélgetés hangerőssége?", a: "60 decibel" },
+{ q: "Hány napig tartott a második világháború?", a: "2 194" },
+{ q: "Hány ember él Japánban (2024-es becslés)?", a: "124 millió" },
+{ q: "Hány percig tart egy sztratoszférikus repülés a Concorde géppel London és New York között?", a: "180" },
+{ q: "Hány évig uralkodott II. Erzsébet királynő?", a: "70" },
+{ q: "Hány liter bor fér egy hagyományos boroshordóba?", a: "225 liter" },
+{ q: "Hány karátos a világ legnagyobb ismert gyémántja, a Cullinan?", a: "3 106 karát" },
+{ q: "Hány centiméter a Mount Everest magassága pontosan?", a: "8 848 600 centiméter" },
+{ q: "Hány négyzetkilométer a Balaton területe?", a: "594" },
+{ q: "Hány napig él egy dolgozó méh?", a: "42" },
+{ q: "Hány ember él Olaszországban (2024)?", a: "59 millió" },
+{ q: "Hány évet élhet egy galápagosi óriásteknős?", a: "120 év" },
+{ q: "Hány szobor található a Húsvét-szigeteken?", a: "887" },
+{ q: "Hány fok a világ legalacsonyabb mért hőmérséklete Celsiusban?", a: "-89,2" },
+{ q: "Hány csontból áll egy felnőtt emberi test?", a: "206" },
+{ q: "Hány liter víz található átlagosan a Föld óceánjaiban?", a: "1,35 milliárd köbkilométer" },
+{ q: "Hány főből állt az Apollo-11 legénysége?", a: "3" },
+{ q: "Hány másodperc alatt gyorsul 100 km/h-ra egy Forma-1-es autó?", a: "2,5 másodperc" },
+{ q: "Hány évig élhet egy kék bálna?", a: "90 év" },
+{ q: "Hány tonna az RMS Titanic vízkiszorítása?", a: "52 310 tonna" },
+{ q: "Milyen hosszú a leghosszabb ismert dal?", a: "639 évig játsszák" },
+{ q: "Hány kilogrammot nyom egy átlagos zongora?", a: "300" },
+{ q: "Hány lába van egy polipnak?", a: "8" },
+{ q: "Hány liter tejből készül egy kilogramm sajt átlagosan?", a: "10 liter" },
+{ q: "Hány emelet magas a Burj Khalifa?", a: "163" },
+{ q: "Hány ember él Indiában (2024-es becslés)?", a: "1,43 milliárd" },
+{ q: "Hány éves volt Mozart, amikor meghalt?", a: "35" },
+{ q: "Hány négyzetkilométer Magyarország területe?", a: "93 030" },
+{ q: "Hány másodpercig tart egy villámfelvillanás átlagosan?", a: "0,2 másodperc" },
+{ q: "Hány szárnya van egy szitakötőnek?", a: "4" },
+{ q: "Hány kilométer hosszú a Grand Canyon?", a: "446" },
+{ q: "Hány fokos a sarki jég olvadáspontja Celsiusban?", a: "0" },
+{ q: "Hány ember él Brazíliában (2024)?", a: "216 millió" },
+{ q: "Hány kilogramm a legnehezebb ismert panda?", a: "160 kilogramm" },
+{ q: "Hány éves korukig maradnak kölykök a delfinek?", a: "6 év" },
+{ q: "Hány centiméter hosszú a világ leghosszabb ismert kígyója?", a: "975" },
+{ q: "Hány kilométer hosszú a Nílus?", a: "6 650" },
+{ q: "Hány percig képes egy fókaféle (pl. leopárdfóka) víz alatt maradni?", a: "30" },
+{ q: "Hány másodperc egy átlagos emberi pislogás?", a: "0,3 másodperc" },
+{ q: "Hány liter vér van egy átlagos felnőtt emberben?", a: "5,5 liter" },
+{ q: "Hány kilométer hosszú a világ leghosszabb hídja (Danyang–Kunshan viadukt)?", a: "164,8 kilométer" },
+{ q: "Hány kilokalóriát tartalmaz 100 gramm cukor?", a: "400" },
+{ q: "Hány éve építették a Stonehenge-t megközelítőleg?", a: "4 500 éve" },
+{ q: "Hány napos a leghosszabb ismert repülőjárat megszakítás nélkül (New York - Sydney)?", a: "19 óra" },
+{ q: "Hány fokos a Nap felszíni hőmérséklete Celsiusban?", a: "5 500" },
+{ q: "Hány ember él Indonéziában (2024)?", a: "280 millió" },
+{ q: "Hány kilométer hosszú a világ legrövidebb nemzetközi határa (Botswana-Zambia)?", a: "0,15 kilométer" },
+{ q: "Hány centiméter hosszú volt a világ legnagyobb ismert emberi körme?", a: "909 centiméter" },
+{ q: "Hány centimétert nő évente átlagosan a haj?", a: "15 centiméter" },
+{ q: "Hány kilogramm a világ legnehezebb ismert aranyrögének tömege?", a: "72 kilogramm" },
+{ q: "Hány ember él Franciaországban (2024)?", a: "68 millió" },
+{ q: "Hány kilométeres a Föld legmélyebb pontja (Mariana-árok)?", a: "11" },
+{ q: "Hány perc egy átlagos emberi szívverés percenként?", a: "70" },
+{ q: "Hány ember él Mexikóban (2024)?", a: "130 millió" },
+{ q: "Hány karátos volt a Hope-gyémánt eredetileg?", a: "112 karát" },
+{ q: "Hány fokkal változik a hőmérséklet 1 km-es emelkedés során a troposzférában?", a: "6,5 fok" },
+{ q: "Hány ember halt meg az 1815-ös Tambora vulkánkitörés következtében?", a: "71 000" },
+{ q: "Hány millió kilométer a Mars-Nap távolság átlagosan?", a: "228 millió" },
+{ q: "Hány százalék az oxigén aránya a Föld légkörében?", a: "21%" },
+{ q: "Hány éves koráig élhet egy papagáj (ara fajok)?", a: "80 év" },
+{ q: "Hány nap alatt kelnek ki a tyúktojások?", a: "21" },
+{ q: "Hány liter vizet fogyaszt egy elefánt naponta?", a: "200 liter" },
+{ q: "Hány százalék az emberi test víztartalma?", a: "60%" },
+{ q: "Hány évet élhet egy koi ponty akár?", a: "200 év" },
+{ q: "Hány centiméter hosszú a világ legnagyobb ismert cápája (cetcápa)?", a: "1 800 centiméter" },
+{ q: "Hány méter magas a világ legmagasabb épülete (Burj Khalifa)?", a: "828 méter" },
+{ q: "Hány ember él Németországban (2024)?", a: "84 millió" },
+{ q: "Hány napos egy szökőév?", a: "366" },
+{ q: "Hány évenként van nyári olimpia?", a: "4" },
+{ q: "Hány ember vesztette életét a hiroshimai atombomba ledobásakor közvetlenül?", a: "70 000" },
+{ q: "Hány kilowattórát fogyaszt egy átlagos magyar háztartás évente?", a: "2 500 kWh" },
+{ q: "Hány kilométer a Hold átmérője?", a: "3 474 kilométer" },
+{ q: "Hány percig képes egy ember légzés nélkül életben maradni ideális esetben?", a: "8 perc" },
+{ q: "Hány százalék nitrogén van a Föld légkörében?", a: "78%" },
+{ q: "Hány centiméter hosszú a világ legnagyobb ismert nyula?", a: "129 centiméter" },
+{ q: "Hány éves kort érhet meg egy ló?", a: "30 év" },
+{ q: "Hány ember él Kanadában (2024)?", a: "40 millió" }
+];
+
+questions.sort(() => Math.random() - 0.5);
+let currentIndex = 0;
+let timer;
+let seconds = 30;
+let showingAnswer = false;
+let score = 0;
+const startScreen = document.getElementById("startScreen");
+const quizContainer = document.getElementById("quizContainer");
+const questionEl = document.getElementById("question");
+const timerEl = document.getElementById("timer");
+const timeoutEl = document.getElementById("timeout");
+const actionBtn = document.getElementById("actionBtn");
+const scoreEl = document.getElementById("score");
+
+function startQuiz() {
+  startScreen.classList.remove("show");
+  quizContainer.classList.add("show");
+  showQuestion();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  seconds = 30;
+  timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
+  timer = setInterval(() => {
+    seconds--;
+    if (seconds > 0) {
+      timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
+    } else {
+      clearInterval(timer);
+      timerEl.textContent = "";
+      timeoutEl.style.display = "block";
+      actionBtn.textContent = "Válasz megtekintése";
+      actionBtn.style.display = "inline-block";
+      showingAnswer = true;
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  if (currentIndex >= questions.length) {
+    questionEl.textContent = "Vége a kvíznek!";
+    timerEl.textContent = "";
+    timeoutEl.style.display = "none";
+    actionBtn.style.display = "none";
+    clearInterval(timer);
+    return;
+  }
+  const current = questions[currentIndex];
+  questionEl.textContent = current.q;
+  timeoutEl.style.display = "none";
+  actionBtn.style.display = "none";
+  showingAnswer = false;
+  startTimer();
+}
+
+actionBtn.onclick = () => {
+  const current = questions[currentIndex];
+  if (showingAnswer) {
+    questionEl.textContent = `Válasz: ${current.a}`;
+    timeoutEl.style.display = "none";
+    actionBtn.textContent = "Következő kérdés";
+    showingAnswer = false;
+  } else {
+    currentIndex++;
+    if (seconds > 0) {
+      score++;
+      scoreEl.textContent = `Pontszám: ${score}`;
+    }
+    showQuestion();
+  }
+};
+</script>
+</body>
+</html>
