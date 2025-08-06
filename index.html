@@ -30,7 +30,7 @@
       display: flex;
     }
     #logo {
-      width: 100px;
+      width: 200px;
       margin-bottom: 20px;
     }
     h1 {
@@ -64,10 +64,6 @@
       font-size: 1.4rem;
       margin: 20px 0;
     }
-    #score {
-      font-size: 1.2rem;
-      margin-top: 15px;
-    }
   </style>
 </head>
 <body>
@@ -81,7 +77,6 @@
     <div id="timer"></div>
     <div id="timeout">LETELT AZ IDŐ</div>
     <button id="actionBtn" style="display: none;"></button>
-    <div id="score">Pontszám: 0</div>
   </div>
   <script>
     const questions = [
@@ -245,80 +240,75 @@
 { q: "Hány centiméter hosszú a világ legnagyobb ismert nyula?", a: "129 centiméter" },
 { q: "Hány éves kort érhet meg egy ló?", a: "30 év" },
 { q: "Hány ember él Kanadában (2024)?", a: "40 millió" }
-];
+    ];
 
-questions.sort(() => Math.random() - 0.5);
-let currentIndex = 0;
-let timer;
-let seconds = 30;
-let showingAnswer = false;
-let score = 0;
-const startScreen = document.getElementById("startScreen");
-const quizContainer = document.getElementById("quizContainer");
-const questionEl = document.getElementById("question");
-const timerEl = document.getElementById("timer");
-const timeoutEl = document.getElementById("timeout");
-const actionBtn = document.getElementById("actionBtn");
-const scoreEl = document.getElementById("score");
+    questions.sort(() => Math.random() - 0.5);
+    let currentIndex = 0;
+    let timer;
+    let seconds = 30;
+    let showingAnswer = false;
 
-function startQuiz() {
-  startScreen.classList.remove("show");
-  quizContainer.classList.add("show");
-  showQuestion();
-}
+    const startScreen = document.getElementById("startScreen");
+    const quizContainer = document.getElementById("quizContainer");
+    const questionEl = document.getElementById("question");
+    const timerEl = document.getElementById("timer");
+    const timeoutEl = document.getElementById("timeout");
+    const actionBtn = document.getElementById("actionBtn");
 
-function startTimer() {
-  clearInterval(timer);
-  seconds = 30;
-  timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
-  timer = setInterval(() => {
-    seconds--;
-    if (seconds > 0) {
-      timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
-    } else {
+    function startQuiz() {
+      startScreen.classList.remove("show");
+      quizContainer.classList.add("show");
+      showQuestion();
+    }
+
+    function startTimer() {
       clearInterval(timer);
-      timerEl.textContent = "";
-      timeoutEl.style.display = "block";
-      actionBtn.textContent = "Válasz megtekintése";
-      actionBtn.style.display = "inline-block";
-      showingAnswer = true;
+      seconds = 30;
+      timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
+      timer = setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+          timerEl.textContent = `Hátralévő idő: ${seconds} mp`;
+        } else {
+          clearInterval(timer);
+          timerEl.textContent = "";
+          timeoutEl.style.display = "block";
+          actionBtn.textContent = "Válasz megtekintése";
+          actionBtn.style.display = "inline-block";
+          showingAnswer = true;
+        }
+      }, 1000);
     }
-  }, 1000);
-}
 
-function showQuestion() {
-  if (currentIndex >= questions.length) {
-    questionEl.textContent = "Vége a kvíznek!";
-    timerEl.textContent = "";
-    timeoutEl.style.display = "none";
-    actionBtn.style.display = "none";
-    clearInterval(timer);
-    return;
-  }
-  const current = questions[currentIndex];
-  questionEl.textContent = current.q;
-  timeoutEl.style.display = "none";
-  actionBtn.style.display = "none";
-  showingAnswer = false;
-  startTimer();
-}
-
-actionBtn.onclick = () => {
-  const current = questions[currentIndex];
-  if (showingAnswer) {
-    questionEl.textContent = `Válasz: ${current.a}`;
-    timeoutEl.style.display = "none";
-    actionBtn.textContent = "Következő kérdés";
-    showingAnswer = false;
-  } else {
-    currentIndex++;
-    if (seconds > 0) {
-      score++;
-      scoreEl.textContent = `Pontszám: ${score}`;
+    function showQuestion() {
+      if (currentIndex >= questions.length) {
+        questionEl.textContent = "Vége a kvíznek!";
+        timerEl.textContent = "";
+        timeoutEl.style.display = "none";
+        actionBtn.style.display = "none";
+        clearInterval(timer);
+        return;
+      }
+      const current = questions[currentIndex];
+      questionEl.textContent = current.q;
+      timeoutEl.style.display = "none";
+      actionBtn.style.display = "none";
+      showingAnswer = false;
+      startTimer();
     }
-    showQuestion();
-  }
-};
-</script>
+
+    actionBtn.onclick = () => {
+      const current = questions[currentIndex];
+      if (showingAnswer) {
+        questionEl.textContent = `Válasz: ${current.a}`;
+        timeoutEl.style.display = "none";
+        actionBtn.textContent = "Következő kérdés";
+        showingAnswer = false;
+      } else {
+        currentIndex++;
+        showQuestion();
+      }
+    };
+  </script>
 </body>
 </html>
